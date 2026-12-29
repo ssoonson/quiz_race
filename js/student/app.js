@@ -12,8 +12,15 @@ const MARKS = ['▲', '◆', '●', '■'];
 const NAME_KEY = 'quiz-race-nickname-v2';
 
 const params = new URLSearchParams(location.search);
+function readSession(key){try{return sessionStorage.getItem(key)}catch{return null}}
+function saveSession(key,value){try{sessionStorage.setItem(key,value)}catch{}}
+if(params.get('mode')==='2d'){
+  const tag=document.createElement('p');
+  tag.className='muted';tag.textContent='2D 경기로 참여해요.';
+  $('#joinForm').before(tag);
+}
 $('#codeInput').value = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
-$('#nameInput').value = sessionStorage.getItem(NAME_KEY) || '';
+$('#nameInput').value = readSession(NAME_KEY) || '';
 $('#nameInput').maxLength = LIMITS.nameLength;
 
 let net = null;
@@ -65,7 +72,7 @@ $('#joinForm').onsubmit = async (e) => {
     } else if (already.name !== name) {
       await net.update(joinCode, { [`players/${net.uid}/name`]: name });
     }
-    sessionStorage.setItem(NAME_KEY, name);
+    saveSession(NAME_KEY, name);
     enterGame(joinCode);
   } catch (err) {
     showJoinError(err.code === 'PERMISSION_DENIED' ? '들어갈 수 없어요. 경기가 시작됐거나 방이 꽉 찼어요.' : err.message);
@@ -83,7 +90,10 @@ function showJoinError(msg) {
 function enterGame(joinCode) {
   code = joinCode;
   joined = true;
-  history.replaceState(null, '', `?room=${code}${new URLSearchParams(location.search).has('debug') ? '&debug' : ''}`);
+  const query = new URLSearchParams({room:code});
+  if (params.get('mode')==='2d') query.set('mode','2d');
+  if (params.has('debug')) query.set('debug','1');
+  history.replaceState(null,'','?'+query.toString());
   $('#join').hidden = true;
   $('#game').hidden = false;
   banner ??= createBanner($('#banner'));
@@ -315,7 +325,7 @@ $('#soundBtn').onclick = () => {
 $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
 
 // 방 코드가 주소에 있고 예전에 들어온 적이 있으면 자동으로 다시 들어가기 (새로고침 대비)
-if ($('#codeInput').value && $('#nameInput').value && sessionStorage.getItem('quiz-race-joined') === $('#codeInput').value) {
+if ($('#codeInput').value && $('#nameInput').value && readSession('quiz-race-joined') === $('#codeInput').value) {
   $('#joinForm').requestSubmit();
 }
-window.addEventListener('beforeunload', () => { if (joined) sessionStorage.setItem('quiz-race-joined', code); });
+window.addEventListener('beforeunload', () => { if (joined) saveSession('quiz-race-joined', code); });
