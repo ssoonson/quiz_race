@@ -9,11 +9,11 @@ import { createBanner } from '../shared/banner.js';
 import { createRunControl } from './run-control.js';
 
 const MARKS = ['▲', '◆', '●', '■'];
-const NAME_KEY = 'quiz-race-my-name';
+const NAME_KEY = 'quiz-race-nickname-v2';
 
 const params = new URLSearchParams(location.search);
 $('#codeInput').value = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
-$('#nameInput').value = localStorage.getItem(NAME_KEY) || '';
+$('#nameInput').value = sessionStorage.getItem(NAME_KEY) || '';
 $('#nameInput').maxLength = LIMITS.nameLength;
 
 let net = null;
@@ -47,7 +47,7 @@ $('#joinForm').onsubmit = async (e) => {
   const joinCode = $('#codeInput').value.trim();
   const name = cleanName($('#nameInput').value);
   if (!/^\d{4}$/.test(joinCode)) return showJoinError('방 코드 4자리를 입력해 주세요.');
-  if (!name) return showJoinError('이름을 입력해 주세요.');
+  if (!name) return showJoinError('번호나 별명을 입력해 주세요.');
   const btn = $('#joinBtn');
   btn.disabled = true;
   btn.textContent = '들어가는 중…';
@@ -65,7 +65,7 @@ $('#joinForm').onsubmit = async (e) => {
     } else if (already.name !== name) {
       await net.update(joinCode, { [`players/${net.uid}/name`]: name });
     }
-    localStorage.setItem(NAME_KEY, name);
+    sessionStorage.setItem(NAME_KEY, name);
     enterGame(joinCode);
   } catch (err) {
     showJoinError(err.code === 'PERMISSION_DENIED' ? '들어갈 수 없어요. 경기가 시작됐거나 방이 꽉 찼어요.' : err.message);
