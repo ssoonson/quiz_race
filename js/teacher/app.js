@@ -21,7 +21,26 @@ const ROOM_KEY = 'quiz-race-teacher-room';
 const SETTINGS_KEY = 'quiz-race-teacher-settings';
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-const net = await connect();
+// 연결 중이거나 막혔을 때도 빈 화면이 되지 않도록 먼저 안내를 띄운다
+$('#modeBadge').textContent = '🟡 연결 중';
+$('#editor').innerHTML = '<p class="connect-wait" role="status">서버에 연결하는 중이에요…</p>';
+$('#roomSettings').hidden = $('#soundBtn').hidden = $('#musicBtn').hidden = true;
+const net = await connect().catch(() => {
+  $('#modeBadge').textContent = '🔴 연결 안 됨';
+  $('#editor').innerHTML = `<div class="connect-help" role="alert">
+    <h2>서버에 연결하지 못했어요</h2>
+    <p>만들어 둔 문제집은 이 컴퓨터에 그대로 있어요. 아래를 차례로 확인해 주세요.</p>
+    <ol>
+      <li>다른 사이트가 열리는지 인터넷을 확인해요.</li>
+      <li>아래 <b>다시 연결</b>을 눌러요.</li>
+      <li>학교 인터넷에서만 안 되면 학교 정보 담당 선생님께 아래 주소가 막혀 있는지 물어봐요.
+        <code>www.gstatic.com</code> <code>*.googleapis.com</code> <code>*.firebasedatabase.app</code></li>
+    </ol>
+    <button id="retryConnect" class="primary" type="button">다시 연결</button></div>`;
+  $('#retryConnect').onclick = () => location.reload();
+  return new Promise(() => {}); // 여기서 멈춘다
+});
+$('#roomSettings').hidden = $('#soundBtn').hidden = $('#musicBtn').hidden = false;
 document.addEventListener('pointerdown', () => audioContext(), { once: true }); // 소리 잠금 해제
 let code = '';
 let room = null;

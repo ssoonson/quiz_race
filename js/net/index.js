@@ -14,10 +14,22 @@ import { firebaseConfig } from '../../firebase-config.js';
 
 export const firebaseReady = () => Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
 
-let connection;
+const WAIT_MS = 20000;
+// 막혔을 때 끝없이 기다리지 않도록 시간을 정해 두고, 실패하면 다음에 다시 시도할 수 있게 비운다
+const withinTime = (job) => new Promise((ok, no) => {
+  const timer = setTimeout(() => no(new Error('timeout')), WAIT_MS);
+  job.then(ok, no).finally(() => clearTimeout(timer));
+});
+
+let connection = null;
 export function connect() {
-  connection ??= firebaseReady()
+  connection ??= withinTime(firebaseReady()
     ? import('./firebase.js').then((m) => m.connectFirebase(firebaseConfig))
-    : import('./local.js').then((m) => m.connectLocal());
+    : import('./local.js').then((m) => m.connectLocal())
+  ).catch((err) => {
+    connection = null;
+    console.warn('연결 실패', err);
+    throw Object.assign(new Error('서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침한 뒤 다시 들어와 주세요.'), { cause: err });
+  });
   return connection;
 }

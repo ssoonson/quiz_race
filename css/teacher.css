@@ -72,3 +72,11 @@ button.big{font-size:18px;padding:14px}
   .lobby-card{flex-direction:column;padding:14px}
   .choices{grid-template-columns:1fr;padding-left:0}
 }
+
+/* 연결 안내 */
+.connect-wait{margin:0;padding:24px;font-size:18px}
+.connect-help{padding:8px 12px;font-size:17px;line-height:1.7;max-width:720px}
+.connect-help h2{margin:0 0 6px}
+.connect-help li{margin:6px 0}
+.connect-help code{display:inline-block;background:#eef2ea;border-radius:6px;padding:0 8px;margin:2px 4px 2px 0;font-size:15px}
+.connect-help button{padding:12px 22px;font-size:17px}

@@ -18,6 +18,11 @@ export async function connectFirebase(config) {
   let offset = 0;
   onValue(ref(db, '.info/serverTimeOffset'), (s) => { offset = s.val() || 0; });
 
+  // 로그인은 됐어도 데이터베이스가 막혀 있을 수 있으므로 실제로 이어질 때까지 확인
+  await new Promise((resolve) => {
+    const stop = onValue(ref(db, '.info/connected'), (s) => { if (s.val()) { resolve(); setTimeout(() => stop()); } });
+  });
+
   const roomRef = (code) => ref(db, `rooms/${code}`);
 
   return {
